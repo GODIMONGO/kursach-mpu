@@ -1,0 +1,30 @@
+how to run:
+Создание окружения и установка пакетов:
+python3 -m venv .venv
+source .venv/bin/activate
+pip install "Django>=5.2,<5.3" djangorestframework django-filter \
+    django-simple-history "django-import-export[xlsx]" pylint pylint-django
+файл миграции:
+python manage.py makemigrations forum
+применение миграции:
+python manage.py migrate
+аккаунт администратора
+python manage.py createsuperuser
+запуск:
+python manage.py runserver
+
+Генерация каркаса (не требуется для запуска):
+django-admin startproject config .
+python manage.py startapp forum
+
+заметки:
+логин godimongo
+почта dbdgdhdg13@gmail.com
+пароль test123
+админка джанго:
+http://127.0.0.1:8000/admin/
+апишка
+http://127.0.0.1:8000/api/
+пользователь
+test123
+&z}rq0u4N2KGRaX
