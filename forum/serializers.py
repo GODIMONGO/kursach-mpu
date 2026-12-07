@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from tomlkit import value
 from forum.models import Post, Topic
 
 
@@ -25,3 +26,9 @@ class PostSerializer(serializers.ModelSerializer):
         model = Post
         fields = ["id", "topic", "owner", "body"]
         read_only_fields = ["owner"]
+
+    #Проверка не закрыта ли тема для новых сообщений
+    def validate_topic(self, value):
+        if value.is_closed:
+            raise serializers.ValidationError("This topic is closed for new posts.")
+        return value
