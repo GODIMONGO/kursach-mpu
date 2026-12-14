@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
-
+from simple_history.models import HistoricalRecords
 
 class Category(models.Model):
     #Категории тем форума
@@ -19,7 +19,7 @@ class Category(models.Model):
 
 class Topic(models.Model):
     #Тема форума
-
+    history = HistoricalRecords()
     title = models.CharField("Заголовок", max_length=200)
     category = models.ForeignKey(
         Category,

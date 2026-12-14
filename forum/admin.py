@@ -1,15 +1,15 @@
+from import_export.admin import ImportExportMixin
+from simple_history.admin import SimpleHistoryAdmin
 from django.contrib import admin
 from forum.models import Category, Post, Topic
-from import_export.admin import ImportExportModelAdmin
 from forum.resources import TopicResource
 
-admin.site.register(Category)
-admin.site.register(Post)
 
 @admin.register(Topic)
-class TopicAdmin(ImportExportModelAdmin):
+class TopicAdmin(ImportExportMixin, SimpleHistoryAdmin):
     resource_classes = [TopicResource]
     list_filter = ("category", "is_closed", "pinned", "moderated")
+    history_list_display = ["title", "category", "is_closed", "pinned", "moderated"]
 
     def get_export_queryset(self, request):
         return (
@@ -18,3 +18,6 @@ class TopicAdmin(ImportExportModelAdmin):
             .select_related("category")
             .order_by("category__name", "title", "id")
         )
+
+admin.site.register(Category)
+admin.site.register(Post)
