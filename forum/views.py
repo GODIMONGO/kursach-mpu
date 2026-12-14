@@ -1,11 +1,16 @@
 from rest_framework import mixins, permissions, viewsets
 from forum.models import Post, Topic
 from forum.serializers import PostSerializer, TopicSerializer
+from rest_framework.pagination import PageNumberPagination
 
+class TopicPagination(PageNumberPagination):
+    page_size = 10  
+    page_size_query_param = 'page_size'  # Параметр для изменения количества элементов на странице
+    max_page_size = 100  # Максимальное количество элементов на странице
 
 class TopicViewSet(viewsets.ReadOnlyModelViewSet):
-
-    queryset = Topic.objects.all() #заготовка
+    pagination_class = TopicPagination
+    queryset = Topic.objects.all().order_by("title", "id")
     serializer_class = TopicSerializer #выбираем то что нам нужно
     permission_classes = [permissions.AllowAny]
 
