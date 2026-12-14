@@ -1,5 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import mixins, permissions, viewsets
+from rest_framework import mixins, permissions, viewsets, mixins, permissions, viewsets, filters
 from forum.filters import TopicFilter
 from forum.models import Post, Topic
 from forum.serializers import PostSerializer, TopicSerializer
@@ -15,8 +15,9 @@ class TopicViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Topic.objects.all().order_by("title", "id")
     serializer_class = TopicSerializer #выбираем то что нам нужно
     permission_classes = [permissions.AllowAny]
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_class = TopicFilter
+    search_fields = ["title"]
 
 
 class PostViewSet(
