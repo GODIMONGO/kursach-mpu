@@ -1,4 +1,6 @@
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, permissions, viewsets
+from forum.filters import TopicFilter
 from forum.models import Post, Topic
 from forum.serializers import PostSerializer, TopicSerializer
 from rest_framework.pagination import PageNumberPagination
@@ -13,6 +15,8 @@ class TopicViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Topic.objects.all().order_by("title", "id")
     serializer_class = TopicSerializer #выбираем то что нам нужно
     permission_classes = [permissions.AllowAny]
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = TopicFilter
 
 
 class PostViewSet(
