@@ -76,6 +76,44 @@ class PostAPITestCase(APITestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Post.objects.count(), 0)
 
+    def test_empty_body_rejected(self):
+        # Правило 2: body после strip() должен содержать хотя бы 1 символ
+        self.client.force_authenticate(user=self.anna)
+
+        # Валидный запрос: текст из одного символа проходит
+        response = self.client.post(
+            "/api/posts/", {"topic": self.topic.pk, "body": "?"}, format="json"
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Post.objects.count(), 1)
+
+        # Невалидный запрос: пробелы считаются пустым текстом
+        response = self.client.post(
+            "/api/posts/", {"topic": self.topic.pk, "body": "   "}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("body", response.data)
+        self.assertEqual(Post.objects.count(), 1)  # Лишняя запись не появилась
+
+    def test_body_longer_than_2000_rejected(self):
+        # Правило 3: длина body не превышает 2000 символов
+        self.client.force_authenticate(user=self.anna)
+
+        # Валидный запрос: ровно 2000 символов проходит
+        response = self.client.post(
+            "/api/posts/", {"topic": self.topic.pk, "body": "а" * 2000}, format="json"
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Post.objects.count(), 1)
+
+        # Невалидный запрос: 2001 символ
+        response = self.client.post(
+            "/api/posts/", {"topic": self.topic.pk, "body": "а" * 2001}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("body", response.data)
+        self.assertEqual(Post.objects.count(), 1)  # Лишняя запись не появилась
+
     def test_list_posts_returns_only_own(self):
         # 1. Создаём сообщения от Анны и Бориса
         Post.objects.create(topic=self.topic, owner=self.anna, body="Сообщение от Анны")

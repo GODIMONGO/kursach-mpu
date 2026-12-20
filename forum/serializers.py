@@ -1,5 +1,4 @@
 from rest_framework import serializers
-from tomlkit import value
 from forum.models import Post, Topic
 
 
@@ -31,4 +30,14 @@ class PostSerializer(serializers.ModelSerializer):
     def validate_topic(self, value):
         if value.is_closed:
             raise serializers.ValidationError("This topic is closed for new posts.")
+        return value
+
+    #Проверка тела сообщения: не пустое и не длиннее 2000 символов
+    def validate_body(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Текст сообщения не может быть пустым.")
+        if len(value) > 2000:
+            raise serializers.ValidationError(
+                "Текст сообщения не должен превышать 2000 символов."
+            )
         return value
