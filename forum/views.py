@@ -1,5 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import filters, mixins, permissions, viewsets
+from rest_framework import filters, mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -30,6 +30,21 @@ class TopicViewSet(viewsets.ReadOnlyModelViewSet):
             return self.get_paginated_response(serializer.data)
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+    @action(
+        methods=["post"],
+        detail=True,
+        url_path="create-posts",
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def create_posts(self, request, pk=None):
+        topic = self.get_object()
+        serializer = PostSerializer(
+            data={"topic": topic.pk, "body": request.data.get("body")}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save(owner=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class PostViewSet(

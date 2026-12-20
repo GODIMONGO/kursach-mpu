@@ -114,6 +114,49 @@ class PostAPITestCase(APITestCase):
         self.assertIn("body", response.data)
         self.assertEqual(Post.objects.count(), 1)  # Лишняя запись не появилась
 
+    def test_pinned_action_returns_only_pinned(self):
+        # В выдаче GET /api/topics/pinned/ только закреплённые темы
+        pinned_topic = Topic.objects.create(
+            title="Важная закреплённая тема", category=self.category, pinned=True
+        )
+
+        response = self.client.get("/api/topics/pinned/")
+
+        self.assertEqual(response.status_code, 200)
+        ids = [t["id"] for t in response.data["results"]]
+        self.assertIn(pinned_topic.pk, ids)  # Подходящая тема есть в выдаче
+        self.assertNotIn(self.topic.pk, ids)  # Обычная тема отсеклась
+        for t in response.data["results"]:
+            self.assertTrue(t["pinned"])
+
+    def test_create_posts_action(self):
+        url = f"/api/topics/{self.topic.pk}/create-posts/"
+
+        # Без входа доступ закрыт, запись не создаётся
+        response = self.client.post(url, {"body": "Пост без входа"}, format="json")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Post.objects.count(), 0)
+
+        # Вошедший пользователь публикует сообщение
+        self.client.force_authenticate(user=self.boris)
+        response = self.client.post(url, {"body": "Пост через action"}, format="json")
+        self.assertEqual(response.status_code, 201)
+        post = Post.objects.get()
+        self.assertEqual(post.topic, self.topic)  # Тема взята из URL
+        self.assertEqual(post.owner, self.boris)  # Владелец — текущий пользователь
+
+        # Общая валидация: пустой body отклоняется без записи в базу
+        response = self.client.post(url, {"body": ""}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Post.objects.count(), 1)
+
+        # Общая валидация: закрытая тема отклоняется
+        self.topic.is_closed = True
+        self.topic.save()
+        response = self.client.post(url, {"body": "В закрытую тему"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Post.objects.count(), 1)
+
     def test_list_posts_returns_only_own(self):
         # 1. Создаём сообщения от Анны и Бориса
         Post.objects.create(topic=self.topic, owner=self.anna, body="Сообщение от Анны")
