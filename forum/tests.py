@@ -1,3 +1,4 @@
+"""Автотесты API форума: бизнес-правила, права доступа и действия ViewSet."""
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase, APIClient
 from forum.models import Category, Post, Topic
@@ -5,6 +6,8 @@ from forum.models import Category, Post, Topic
 User = get_user_model()
 
 class PostAPITestCase(APITestCase):
+    """Сценарии работы с сообщениями, темами и действиями API."""
+
     def setUp(self):
         self.client = APIClient()
         # Этот метод запускается перед каждым тестом на чистой тестовой БД
@@ -18,7 +21,7 @@ class PostAPITestCase(APITestCase):
         )
 
     def test_create_post_authenticated(self):
-        # 1. Имитируем вход под Анной 
+        """Валидный POST вошедшего пользователя: 201 и запись с правильным owner."""
         self.client.force_authenticate(user=self.anna)
 
         # 2. Отправляем POST-запрос
@@ -31,7 +34,7 @@ class PostAPITestCase(APITestCase):
         self.assertEqual(Post.objects.get().owner, self.anna)
 
     def test_closed_topic_rejects_new_post(self):
-        # 1. Имитируем вход под Анной 
+        """Граничный случай: пост до закрытия темы проходит, после — 400."""
         self.client.force_authenticate(user=self.anna)
 
         # 2. Отправляем POST-запрос
@@ -66,7 +69,7 @@ class PostAPITestCase(APITestCase):
         self.assertEqual(topic_response.status_code, 200)
 
     def test_create_post_anonymous_forbidden(self):
-        # 1. Не имитируем вход
+        """POST без входа: 403 и база не меняется."""
 
         # 2. Отправляем POST-запрос
         payload = {"topic": self.topic.pk, "body": "У меня получилось"}
@@ -77,7 +80,7 @@ class PostAPITestCase(APITestCase):
         self.assertEqual(Post.objects.count(), 0)
 
     def test_empty_body_rejected(self):
-        # Правило 2: body после strip() должен содержать хотя бы 1 символ
+        """Правило 2: body после strip() содержит хотя бы 1 символ."""
         self.client.force_authenticate(user=self.anna)
 
         # Валидный запрос: текст из одного символа проходит
@@ -96,7 +99,7 @@ class PostAPITestCase(APITestCase):
         self.assertEqual(Post.objects.count(), 1)  # Лишняя запись не появилась
 
     def test_body_longer_than_2000_rejected(self):
-        # Правило 3: длина body не превышает 2000 символов
+        """Правило 3: длина body не превышает 2000 символов."""
         self.client.force_authenticate(user=self.anna)
 
         # Валидный запрос: ровно 2000 символов проходит
@@ -115,7 +118,7 @@ class PostAPITestCase(APITestCase):
         self.assertEqual(Post.objects.count(), 1)  # Лишняя запись не появилась
 
     def test_pinned_action_returns_only_pinned(self):
-        # В выдаче GET /api/topics/pinned/ только закреплённые темы
+        """В выдаче GET /api/topics/pinned/ только закреплённые темы."""
         pinned_topic = Topic.objects.create(
             title="Важная закреплённая тема", category=self.category, pinned=True
         )
@@ -130,6 +133,7 @@ class PostAPITestCase(APITestCase):
             self.assertTrue(t["pinned"])
 
     def test_create_posts_action(self):
+        """Действие create-posts: права доступа, связь с темой из URL, общая валидация."""
         url = f"/api/topics/{self.topic.pk}/create-posts/"
 
         # Без входа доступ закрыт, запись не создаётся
@@ -158,7 +162,7 @@ class PostAPITestCase(APITestCase):
         self.assertEqual(Post.objects.count(), 1)
 
     def test_list_posts_returns_only_own(self):
-        # 1. Создаём сообщения от Анны и Бориса
+        """GET /api/posts/ отдаёт только сообщения текущего пользователя."""
         Post.objects.create(topic=self.topic, owner=self.anna, body="Сообщение от Анны")
         Post.objects.create(topic=self.topic, owner=self.boris, body="Сообщение от Бориса")
 

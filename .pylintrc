@@ -1,0 +1,15 @@
+[MASTER]
+load-plugins=pylint_django
+django-settings-module=config.settings
+ignore=migrations
+ignore-patterns=^manage\.py$
+
+[FORMAT]
+max-line-length=100
+
+[MESSAGES CONTROL]
+# R0903 (too-few-public-methods): модели, сериализаторы, фильтры и ресурсы в Django
+# объявляют поведение декларативно (поля, Meta), а не методами — правило неприменимо.
+# R0901 (too-many-ancestors): ViewSet и ModelAdmin наследуют длинные цепочки
+# миксинов самого Django/Django — структура задана фреймворком.
+disable=too-few-public-methods,too-many-ancestors
