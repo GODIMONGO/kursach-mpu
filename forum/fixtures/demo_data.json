@@ -1,0 +1,244 @@
+[
+{
+  "model": "forum.category",
+  "pk": 1,
+  "fields": {
+    "name": "Учеба"
+  }
+},
+{
+  "model": "forum.category",
+  "pk": 2,
+  "fields": {
+    "name": "Практика"
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 1,
+  "fields": {
+    "title": "123",
+    "category": 1,
+    "is_closed": false,
+    "pinned": false,
+    "created_at": "2026-12-05T10:46:06Z",
+    "moderated": false
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 2,
+  "fields": {
+    "title": "Вопрос по Django",
+    "category": 1,
+    "is_closed": false,
+    "pinned": true,
+    "created_at": "2026-12-14T08:24:44.149Z",
+    "moderated": true
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 3,
+  "fields": {
+    "title": "Вопрос по Django",
+    "category": 1,
+    "is_closed": true,
+    "pinned": false,
+    "created_at": "2026-12-14T08:24:44.149Z",
+    "moderated": false
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 4,
+  "fields": {
+    "title": "Авторизация в DRF",
+    "category": 2,
+    "is_closed": false,
+    "pinned": true,
+    "created_at": "2030-05-01T12:00:00Z",
+    "moderated": true
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 5,
+  "fields": {
+    "title": "Базы данных и SQLite",
+    "category": 2,
+    "is_closed": false,
+    "pinned": false,
+    "created_at": "2026-12-14T08:24:44.149Z",
+    "moderated": true
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 6,
+  "fields": {
+    "title": "Деплой в Docker",
+    "category": 2,
+    "is_closed": true,
+    "pinned": false,
+    "created_at": "2030-06-15T12:00:00Z",
+    "moderated": true
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 7,
+  "fields": {
+    "title": "Запросы с Q-объектами",
+    "category": 2,
+    "is_closed": false,
+    "pinned": true,
+    "created_at": "2026-12-14T08:24:44.149Z",
+    "moderated": false
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 8,
+  "fields": {
+    "title": "Настройка админки",
+    "category": 1,
+    "is_closed": false,
+    "pinned": false,
+    "created_at": "2026-12-14T08:24:44.149Z",
+    "moderated": false
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 9,
+  "fields": {
+    "title": "Пагинация в API",
+    "category": 1,
+    "is_closed": false,
+    "pinned": false,
+    "created_at": "2026-12-14T08:24:44.149Z",
+    "moderated": false
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 10,
+  "fields": {
+    "title": "Поиск и фильтрация",
+    "category": 1,
+    "is_closed": false,
+    "pinned": false,
+    "created_at": "2026-12-14T08:24:44.149Z",
+    "moderated": false
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 11,
+  "fields": {
+    "title": "Экспорт в Excel",
+    "category": 1,
+    "is_closed": false,
+    "pinned": false,
+    "created_at": "2026-12-14T08:24:44.149Z",
+    "moderated": false
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 12,
+  "fields": {
+    "title": "Ошибка после миграций",
+    "category": 1,
+    "is_closed": true,
+    "pinned": false,
+    "created_at": "2026-12-20T08:56:51.995Z",
+    "moderated": true
+  }
+},
+{
+  "model": "forum.topic",
+  "pk": 13,
+  "fields": {
+    "title": "Сборка проекта",
+    "category": 1,
+    "is_closed": false,
+    "pinned": false,
+    "created_at": "2026-12-20T08:56:52.007Z",
+    "moderated": true
+  }
+},
+{
+  "model": "forum.post",
+  "pk": 1,
+  "fields": {
+    "topic": 1,
+    "owner": 1,
+    "body": "абоба"
+  }
+},
+{
+  "model": "forum.post",
+  "pk": 3,
+  "fields": {
+    "topic": 2,
+    "owner": 1,
+    "body": "Подскажите, как настроить фильтрацию в DRF?"
+  }
+},
+{
+  "model": "forum.post",
+  "pk": 4,
+  "fields": {
+    "topic": 2,
+    "owner": 2,
+    "body": "Используй DjangoFilterBackend и класс FilterSet."
+  }
+},
+{
+  "model": "forum.post",
+  "pk": 5,
+  "fields": {
+    "topic": 4,
+    "owner": 1,
+    "body": "Проверяем работу SessionAuthentication."
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ri4XKQ9KPYxbT6HltSJ697$U9h5EF/irC/ZnFQFgrhk+jjz0qjHfBBLomFolChFu5g=",
+    "last_login": "2026-12-14T10:03:40.926Z",
+    "is_superuser": true,
+    "username": "godimongo",
+    "first_name": "",
+    "last_name": "",
+    "email": "dbdgdhdg13@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-05T10:34:49.846Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$gbatY0IhgUAyeSqCu8SDLF$xvLd5eDJNflzz9Ppri6a1hciU9A+q1njuUEhcbQACro=",
+    "last_login": "2026-12-05T10:51:27.727Z",
+    "is_superuser": false,
+    "username": "test123",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-05T10:48:26.388Z",
+    "groups": [],
+    "user_permissions": []
+  }
+}
+]

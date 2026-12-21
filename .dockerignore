@@ -1,0 +1,13 @@
+.git/
+.venv/
+.vscode/
+__pycache__/
+*.pyc
+db.sqlite3
+db.sqlite3-journal
+*.pdf
+*.docx
+*.xlsx
+notes.txt
+.dockerignore
+Dockerfile
