@@ -1,6 +1,6 @@
 """API форума: ViewSet тем и личных сообщений."""
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import filters, mixins, permissions, status, viewsets
+from rest_framework import filters, generics, mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -17,6 +17,20 @@ class TopicPagination(PageNumberPagination):
     max_page_size = 100
 
 
+class CategoryTopicListView(generics.ListAPIView):
+    """Темы категории, идентификатор которой передан в URL."""
+
+    serializer_class = TopicSerializer
+    pagination_class = TopicPagination
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        """Отбирает темы по именованному аргументу пути category_id."""
+        return Topic.objects.filter(
+            category_id=self.kwargs["category_id"]
+        ).order_by("title", "id")
+
+
 class TopicViewSet(viewsets.ReadOnlyModelViewSet):
     """Каталог тем: чтение для всех, действия pinned и create-posts."""
 
@@ -27,6 +41,14 @@ class TopicViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_class = TopicFilter
     search_fields = ["title"]
+
+    def get_queryset(self):
+        """Читает category_name из request.query_params и фильтрует темы."""
+        queryset = super().get_queryset()
+        category_name = self.request.query_params.get("category_name", "").strip()
+        if category_name:
+            queryset = queryset.filter(category__name__iexact=category_name)
+        return queryset
 
     @action(methods=["get"], detail=False)
     def pinned(self, request):  # pylint: disable=unused-argument

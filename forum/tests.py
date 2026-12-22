@@ -1,4 +1,6 @@
 """Автотесты API форума: бизнес-правила, права доступа и действия ViewSet."""
+from datetime import UTC, datetime
+
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase, APIClient
 from forum.models import Category, Post, Topic
@@ -179,3 +181,81 @@ class PostAPITestCase(APITestCase):
 
         #в базе остаются обе
         self.assertEqual(Post.objects.count(), 2)
+
+
+class FilteringAPITestCase(APITestCase):
+    """Проверка механизмов фильтрации из пункта 17."""
+
+    def setUp(self):
+        self.study = Category.objects.create(name="Учеба")
+        self.practice = Category.objects.create(name="Практика")
+        self.study_topic = Topic.objects.create(
+            title="Вопрос по Django",
+            category=self.study,
+            pinned=True,
+            moderated=True,
+            created_at=datetime(2031, 1, 1, tzinfo=UTC),
+        )
+        self.practice_topic = Topic.objects.create(
+            title="Базы данных",
+            category=self.practice,
+            moderated=True,
+            created_at=datetime(2029, 1, 1, tzinfo=UTC),
+        )
+        self.closed_topic = Topic.objects.create(
+            title="Закрытая тема",
+            category=self.practice,
+            is_closed=True,
+            pinned=True,
+            created_at=datetime(2031, 1, 1, tzinfo=UTC),
+        )
+        self.old_topic = Topic.objects.create(
+            title="Старая тема",
+            category=self.study,
+            created_at=datetime(2020, 1, 1, tzinfo=UTC),
+        )
+
+    def assert_topics(self, response, expected_topics):
+        """Сравнивает статус, количество и IDs тем без учёта порядка."""
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], len(expected_topics))
+        actual_ids = {topic["id"] for topic in response.data["results"]}
+        expected_ids = {topic.pk for topic in expected_topics}
+        self.assertEqual(actual_ids, expected_ids)
+
+    def test_named_path_argument_filters_category_topics(self):
+        """category_id из пути оставляет темы только выбранной категории."""
+        response = self.client.get(f"/api/categories/{self.practice.pk}/topics/")
+
+        self.assert_topics(response, (self.practice_topic, self.closed_topic))
+
+    def test_filterset_filters(self):
+        """DjangoFilterBackend применяет все поля TopicFilter."""
+        cases = [
+            (
+                f"/api/topics/?category={self.practice.pk}",
+                (self.practice_topic, self.closed_topic),
+            ),
+            ("/api/topics/?pinned=true", (self.study_topic, self.closed_topic)),
+            ("/api/topics/?since=2030-01-01", (self.study_topic, self.closed_topic)),
+            ("/api/topics/?moderated=true", (self.study_topic, self.practice_topic)),
+            (
+                "/api/topics/?is_closed=false",
+                (self.study_topic, self.practice_topic, self.old_topic),
+            ),
+            (
+                f"/api/topics/?category={self.practice.pk}&pinned=true",
+                (self.closed_topic,),
+            ),
+            ("/api/topics/?category=999999", ()),
+        ]
+
+        for url, expected_topics in cases:
+            with self.subTest(url=url):
+                self.assert_topics(self.client.get(url), expected_topics)
+
+    def test_query_params_filter_by_category_name(self):
+        """GET /api/topics/?category_name=Практика читает параметр вручную."""
+        response = self.client.get("/api/topics/", {"category_name": "Практика"})
+
+        self.assert_topics(response, (self.practice_topic, self.closed_topic))

@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from forum.views import PostViewSet, TopicViewSet
+from forum.views import CategoryTopicListView, PostViewSet, TopicViewSet
 
 router = DefaultRouter()
 router.register("topics", TopicViewSet, basename="topic")
@@ -25,6 +25,11 @@ router.register("posts", PostViewSet, basename="post")
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path(
+        "api/categories/<int:category_id>/topics/",
+        CategoryTopicListView.as_view(),
+        name="category-topics",
+    ),
     path("api/", include(router.urls)),
     path("api-auth/", include("rest_framework.urls")),
 ]
